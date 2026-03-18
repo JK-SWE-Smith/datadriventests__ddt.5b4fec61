@@ -383,26 +383,6 @@ def ddt(arg=None, **kwargs):
                         fmt_test_name
                     )
                     test_data_docstring = _get_test_data_docstring(func, v)
-                    if hasattr(func, UNPACK_ATTR):
-                        if isinstance(v, tuple) or isinstance(v, list):
-                            add_test(
-                                cls,
-                                test_name,
-                                test_data_docstring,
-                                func,
-                                *v
-                            )
-                        else:
-                            # unpack dictionary
-                            add_test(
-                                cls,
-                                test_name,
-                                test_data_docstring,
-                                func,
-                                **v
-                            )
-                    else:
-                        add_test(cls, test_name, test_data_docstring, func, v)
                 delattr(cls, name)
             elif hasattr(func, FILE_ATTR):
                 file_attr = getattr(func, FILE_ATTR)
