@@ -304,18 +304,49 @@ def _add_tests_from_data(cls, name, func, data):
     """
     Add tests from data loaded from the data file into the class
     """
-    index_len = len(str(len(data)))
-    for i, elem in enumerate(data):
-        if isinstance(data, dict):
-            key, value = elem, data[elem]
-            test_name = mk_test_name(name, key, i, index_len)
-        elif isinstance(data, list):
-            value = elem
-            test_name = mk_test_name(name, value, i, index_len)
-        if isinstance(value, dict):
-            add_test(cls, test_name, test_name, func, **value)
-        else:
-            add_test(cls, test_name, test_name, func, value)
+    if isinstance(data, dict):
+        # Data is a dict where keys are test name suffixes and values are test data
+        # Calculate index_len similar to idata
+        index_len = len(str(len(data)))
+        for i, (key, value) in enumerate(data.items()):
+            test_name = mk_test_name(
+                name,
+                getattr(value, "__name__", key),
+                i,
+                index_len,
+                TestNameFormat.DEFAULT
+            )
+            test_data_docstring = _get_test_data_docstring(func, value)
+            if hasattr(func, UNPACK_ATTR):
+                if isinstance(value, (tuple, list)):
+                    add_test(cls, test_name, test_data_docstring, func, *value)
+                elif isinstance(value, dict):
+                    add_test(cls, test_name, test_data_docstring, func, **value)
+                else:
+                    add_test(cls, test_name, test_data_docstring, func, value)
+            else:
+                add_test(cls, test_name, test_data_docstring, func, value)
+    elif isinstance(data, (list, tuple)):
+        # Data is a list/tuple where each item is a test case
+        index_len = len(str(len(data)))
+        for i, value in enumerate(data):
+            test_name = mk_test_name(
+                name,
+                getattr(value, "__name__", value),
+                i,
+                index_len,
+                TestNameFormat.DEFAULT
+            )
+            test_data_docstring = _get_test_data_docstring(func, value)
+            if hasattr(func, UNPACK_ATTR):
+                if isinstance(value, (tuple, list)):
+                    add_test(cls, test_name, test_data_docstring, func, *value)
+                elif isinstance(value, dict):
+                    add_test(cls, test_name, test_data_docstring, func, **value)
+                else:
+                    add_test(cls, test_name, test_data_docstring, func, value)
+            else:
+                add_test(cls, test_name, test_data_docstring, func, value)
 
 
 def _is_primitive(obj):
