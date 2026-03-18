@@ -447,23 +447,16 @@ def named_data(*named_values):
         the name as the first element, or a dictionary with 'name' as one of the keys. The name will be coerced to a
         string and all other values will be passed unchanged to the test.
     """
-    values = []
-    for named_value in named_values:
-        if not isinstance(named_value, (Sequence, dict)):
-            raise TypeError(
-                "@named_data expects a Sequence (list, tuple) or dictionary, and not '{}'.".format(type(named_value))
-            )
-
-        value = _NamedDataDict(**named_value) if isinstance(named_value, dict) \
-            else _NamedDataList(named_value[0], *named_value[1:])
-
-        # Remove the __doc__ attribute so @ddt.data doesn't add the NamedData class docstrings to the test name.
-        value.__doc__ = None
-
-        values.append(value)
-
     def wrapper(func):
-        data(*values)(unpack(func))
-        return func
-
+        data_values = []
+        for named_value in named_values:
+            if isinstance(named_value, dict):
+                data_values.append(_NamedDataDict(**named_value))
+            else:
+                # Assume it's a sequence (list or tuple)
+                # First element is the name, rest are the data values
+                name = named_value[0]
+                values = named_value[1:]
+                data_values.append(_NamedDataList(name, *values))
+        return idata(data_values)(func)
     return wrapper
