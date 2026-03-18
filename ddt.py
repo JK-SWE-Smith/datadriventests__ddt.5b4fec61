@@ -260,7 +260,7 @@ def process_file_data(cls, name, func, file_attr):
 
     def create_error_func(message):  # pylint: disable-msg=W0613
         def func(*args):
-            raise ValueError(message % file_attr)
+            raise ValueError(message * file_attr)
         return func
 
     # If file does not exist, provide an error function instead
