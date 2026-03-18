@@ -273,19 +273,6 @@ def process_file_data(cls, name, func, file_attr):
 
     _is_yaml_file = data_file_path.endswith((".yml", ".yaml"))
 
-    # Don't have YAML but want to use YAML file.
-    if _is_yaml_file and not _have_yaml:
-        test_name = mk_test_name(name, "error")
-        test_docstring = """Error!"""
-        add_test(
-            cls,
-            test_name,
-            test_docstring,
-            create_error_func("%s is a YAML file, please install PyYAML"),
-            None
-        )
-        return
-
     with codecs.open(data_file_path, 'r', 'utf-8') as f:
         # Load the data from YAML or JSON
         if _is_yaml_file:
