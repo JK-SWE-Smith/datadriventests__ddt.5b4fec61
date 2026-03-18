@@ -368,7 +368,7 @@ def ddt(arg=None, **kwargs):
     - ``@ddt`` is the same as DEFAULT.
 
     """
-    fmt_test_name = kwargs.get("testNameFormat", TestNameFormat.DEFAULT)
+    fmt_test_name = kwargs.get("testNameFormat", TestNameFormat.INDEX_ONLY)
 
     def wrapper(cls):
         for name, func in list(cls.__dict__.items()):
