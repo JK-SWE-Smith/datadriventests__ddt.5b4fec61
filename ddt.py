@@ -50,7 +50,7 @@ class _NamedDataDict(dict):
     def __init__(self, **kwargs):
         if "name" not in kwargs.keys():
             raise KeyError("@named_data expects a dictionary with a 'name' key.")
-        self.name = kwargs.pop('name')
+        self.name = kwargs['name']
         super(_NamedDataDict, self).__init__(kwargs)
 
     def __str__(self):
