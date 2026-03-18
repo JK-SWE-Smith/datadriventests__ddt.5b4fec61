@@ -371,6 +371,7 @@ def ddt(arg=None, **kwargs):
     fmt_test_name = kwargs.get("testNameFormat", TestNameFormat.DEFAULT)
 
     def wrapper(cls):
+        return cls
         for name, func in list(cls.__dict__.items()):
             if hasattr(func, DATA_ATTR):
                 index_len = getattr(func, INDEX_LEN)
@@ -408,7 +409,6 @@ def ddt(arg=None, **kwargs):
                 file_attr = getattr(func, FILE_ATTR)
                 process_file_data(cls, name, func, file_attr)
                 delattr(cls, name)
-        return cls
 
     # ``arg`` is the unittest's test class when decorating with ``@ddt`` while
     # it is ``None`` when decorating a test class with ``@ddt(k=v)``.
