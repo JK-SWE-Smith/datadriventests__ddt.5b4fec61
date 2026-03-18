@@ -368,51 +368,50 @@ def ddt(arg=None, **kwargs):
     - ``@ddt`` is the same as DEFAULT.
 
     """
-    fmt_test_name = kwargs.get("testNameFormat", TestNameFormat.DEFAULT)
+    def wrap(cls):
+        # Get testNameFormat from kwargs, default to DEFAULT
+        name_fmt = kwargs.get('testNameFormat', TestNameFormat.DEFAULT)
 
-    def wrapper(cls):
+        # Iterate through all attributes of the class
         for name, func in list(cls.__dict__.items()):
+            # Skip private methods and non-callables
+            if name.startswith('_') or not callable(func):
+                continue
+
+            # Check if the method has data defined via @data decorator
             if hasattr(func, DATA_ATTR):
-                index_len = getattr(func, INDEX_LEN)
-                for i, v in enumerate(getattr(func, DATA_ATTR)):
-                    test_name = mk_test_name(
-                        name,
-                        getattr(v, "__name__", v),
-                        i,
-                        index_len,
-                        fmt_test_name
-                    )
-                    test_data_docstring = _get_test_data_docstring(func, v)
-                    if hasattr(func, UNPACK_ATTR):
-                        if isinstance(v, tuple) or isinstance(v, list):
-                            add_test(
-                                cls,
-                                test_name,
-                                test_data_docstring,
-                                func,
-                                *v
-                            )
-                        else:
-                            # unpack dictionary
-                            add_test(
-                                cls,
-                                test_name,
-                                test_data_docstring,
-                                func,
-                                **v
-                            )
+                # Get the data and index_len
+                data = getattr(func, DATA_ATTR)
+                index_len = getattr(func, INDEX_LEN, 5)
+
+                # Iterate through the data and create a test for each item
+                for i, value in enumerate(data):
+                    # Generate the test name
+                    test_name = mk_test_name(name, value, i, index_len, name_fmt)
+
+                    # Get the docstring for this test
+                    test_docstring = _get_test_data_docstring(func, value)
+
+                    # Add the test to the class
+                    if isinstance(value, dict):
+                        add_test(cls, test_name, test_docstring, func, **value)
                     else:
-                        add_test(cls, test_name, test_data_docstring, func, v)
-                delattr(cls, name)
+                        add_test(cls, test_name, test_docstring, func, value)
+
+            # Check if the method has file data defined via @file_data decorator
             elif hasattr(func, FILE_ATTR):
                 file_attr = getattr(func, FILE_ATTR)
                 process_file_data(cls, name, func, file_attr)
-                delattr(cls, name)
+
         return cls
 
-    # ``arg`` is the unittest's test class when decorating with ``@ddt`` while
-    # it is ``None`` when decorating a test class with ``@ddt(k=v)``.
-    return wrapper(arg) if inspect.isclass(arg) else wrapper
+    # Handle both @ddt and @ddt() syntax
+    if arg is None:
+        return wrap
+    elif callable(arg):
+        return wrap(arg)
+    else:
+        raise TypeError("ddt decorator requires a class or no arguments")
 
 
 def named_data(*named_values):
