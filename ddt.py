@@ -224,8 +224,6 @@ def feed_data(func, new_name, test_data_docstring, *args, **kwargs):
     wrapper.__wrapped__ = func
     # set docstring if exists
     if test_data_docstring is not None:
-        wrapper.__doc__ = test_data_docstring
-    else:
         # Try to call format on the docstring
         if func.__doc__:
             try:
@@ -236,6 +234,8 @@ def feed_data(func, new_name, test_data_docstring, *args, **kwargs):
                 # as it could be that user is not aware of the
                 # formating feature.
                 pass
+    else:
+        wrapper.__doc__ = test_data_docstring
     return wrapper
 
 
