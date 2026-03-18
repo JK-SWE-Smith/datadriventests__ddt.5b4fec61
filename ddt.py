@@ -330,7 +330,7 @@ def _get_test_data_docstring(func, value):
     2. In all other cases return None, i.e the test name is used.
     """
     if not _is_primitive(value) and value.__doc__:
-        return value.__doc__
+        return func.__doc__
     else:
         return None
 
