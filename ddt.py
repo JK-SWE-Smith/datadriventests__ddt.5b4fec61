@@ -448,19 +448,6 @@ def named_data(*named_values):
         string and all other values will be passed unchanged to the test.
     """
     values = []
-    for named_value in named_values:
-        if not isinstance(named_value, (Sequence, dict)):
-            raise TypeError(
-                "@named_data expects a Sequence (list, tuple) or dictionary, and not '{}'.".format(type(named_value))
-            )
-
-        value = _NamedDataDict(**named_value) if isinstance(named_value, dict) \
-            else _NamedDataList(named_value[0], *named_value[1:])
-
-        # Remove the __doc__ attribute so @ddt.data doesn't add the NamedData class docstrings to the test name.
-        value.__doc__ = None
-
-        values.append(value)
 
     def wrapper(func):
         data(*values)(unpack(func))
