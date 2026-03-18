@@ -211,31 +211,19 @@ def feed_data(func, new_name, test_data_docstring, *args, **kwargs):
     This internal method decorator feeds the test data item to the test.
 
     """
-    if inspect.iscoroutinefunction(func):
-        @wraps(func)
-        async def wrapper(self):
-            return await func(self, *args, **kwargs)
-    else:
-        @wraps(func)
-        def wrapper(self):
-            return func(self, *args, **kwargs)
+    @wraps(func)
+    def wrapper(*a, **k):
+        return func(*(args + a), **dict(kwargs, **k))
 
-    wrapper.__name__ = new_name
-    wrapper.__wrapped__ = func
-    # set docstring if exists
-    if test_data_docstring is not None:
+    # Copy attributes from the original function to the wrapper
+    for attr in (DATA_ATTR, FILE_ATTR, YAML_LOADER_ATTR, UNPACK_ATTR, INDEX_LEN):
+        if hasattr(func, attr):
+            setattr(wrapper, attr, getattr(func, attr))
+
+    # Set the docstring
+    if test_data_docstring:
         wrapper.__doc__ = test_data_docstring
-    else:
-        # Try to call format on the docstring
-        if func.__doc__:
-            try:
-                wrapper.__doc__ = func.__doc__.format(*args, **kwargs)
-            except (IndexError, KeyError):
-                # Maybe the user has added some of the formating strings
-                # unintentionally in the docstring. Do not raise an exception
-                # as it could be that user is not aware of the
-                # formating feature.
-                pass
+
     return wrapper
 
 
