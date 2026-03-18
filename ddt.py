@@ -258,10 +258,11 @@ def process_file_data(cls, name, func, file_attr):
     cls_path = os.path.abspath(inspect.getsourcefile(cls))
     data_file_path = os.path.join(os.path.dirname(cls_path), file_attr)
 
-    def create_error_func(message):  # pylint: disable-msg=W0613
-        def func(*args):
-            raise ValueError(message % file_attr)
-        return func
+    def create_error_func(message):
+        """TODO: Implement this function"""
+        def error_func(self, *args, **kwargs):
+            raise AssertionError(message % data_file_path)
+        return error_func
 
     # If file does not exist, provide an error function instead
     if not os.path.exists(data_file_path):
