@@ -463,7 +463,9 @@ def named_data(*named_values):
         values.append(value)
 
     def wrapper(func):
-        data(*values)(unpack(func))
+        setattr(func, DATA_ATTR, values)
+        index_len = len(str(len(values)))
+        setattr(func, INDEX_LEN, index_len)
         return func
 
     return wrapper
