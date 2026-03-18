@@ -195,8 +195,6 @@ def mk_test_name(name, value, index=0, index_len=5, name_fmt=TestNameFormat.DEFA
 
     # Add zeros before index to keep order
     index = "{0:0{1}}".format(index + 1, index_len)
-    if name_fmt is TestNameFormat.INDEX_ONLY or not is_trivial(value):
-        return "{0}_{1}".format(name, index)
     try:
         value = str(value)
     except UnicodeEncodeError:
