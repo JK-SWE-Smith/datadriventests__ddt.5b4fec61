@@ -219,8 +219,6 @@ def feed_data(func, new_name, test_data_docstring, *args, **kwargs):
         @wraps(func)
         def wrapper(self):
             return func(self, *args, **kwargs)
-
-    wrapper.__name__ = new_name
     wrapper.__wrapped__ = func
     # set docstring if exists
     if test_data_docstring is not None:
