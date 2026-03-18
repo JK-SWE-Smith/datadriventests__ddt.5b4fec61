@@ -321,7 +321,7 @@ def _add_tests_from_data(cls, name, func, data):
 def _is_primitive(obj):
     """Finds out if the obj is a "primitive". It is somewhat hacky but it works.
     """
-    return not hasattr(obj, '__dict__')
+    return hasattr(obj, '__dict__')
 
 
 def _get_test_data_docstring(func, value):
