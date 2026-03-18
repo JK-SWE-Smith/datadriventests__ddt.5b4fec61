@@ -172,7 +172,8 @@ def file_data(value, yaml_loader=None):
     return wrapper
 
 
-def mk_test_name(name, value, index=0, index_len=5, name_fmt=TestNameFormat.DEFAULT):
+def mk_test_name(name, value, index=0, index_len=5, name_fmt=TestNameFormat
+    .DEFAULT):
     """
     Generate a new name for a test case.
 
@@ -192,18 +193,39 @@ def mk_test_name(name, value, index=0, index_len=5, name_fmt=TestNameFormat.DEFA
     The test name format is controlled by enum ``TestNameFormat`` as well. See
     the enum documentation for further details.
     """
-
-    # Add zeros before index to keep order
-    index = "{0:0{1}}".format(index + 1, index_len)
-    if name_fmt is TestNameFormat.INDEX_ONLY or not is_trivial(value):
-        return "{0}_{1}".format(name, index)
-    try:
-        value = str(value)
-    except UnicodeEncodeError:
-        # fallback for python2
-        value = value.encode('ascii', 'backslashreplace')
-    test_name = "{0}_{1}_{2}".format(name, index, value)
-    return re.sub(r'\W|^(?=\d)', '_', test_name)
+    # Format the index (1-based, zero-padded)
+    index_string = str(index + 1).zfill(index_len)
+    
+    # Determine the value string based on whether it's trivial
+    if name_fmt == TestNameFormat.INDEX_ONLY:
+        value_string = ""
+    else:
+        if is_trivial(value):
+            value_string = str(value)
+        else:
+            # For non-trivial values, don't use str(value) to avoid
+            # non-deterministic names (e.g., different dict key orders)
+            value_string = ""
+    
+    # Build the test name and convert to a valid python identifier
+    test_name = "{}_{}".format(name, index_string)
+    if value_string:
+        test_name = "{}_{}".format(test_name, value_string)
+    
+    # Replace any non-alphanumeric characters (except underscores) with underscore
+    # and remove any leading digits or underscores that would make it invalid
+    test_name = re.sub(r'[^a-zA-Z0-9_]', '_', test_name)
+    
+    # Remove leading digits if any (to make it a valid identifier)
+    test_name = re.sub(r'^[\d]+', '', test_name)
+    
+    # Clean up any duplicate underscores
+    test_name = re.sub(r'_+', '_', test_name)
+    
+    # Strip leading/trailing underscores
+    test_name = test_name.strip('_')
+    
+    return test_name
 
 
 def feed_data(func, new_name, test_data_docstring, *args, **kwargs):
