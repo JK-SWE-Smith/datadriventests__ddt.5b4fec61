@@ -330,7 +330,7 @@ def _get_test_data_docstring(func, value):
     2. In all other cases return None, i.e the test name is used.
     """
     if not _is_primitive(value) and value.__doc__:
-        return value.__doc__
+        return func.__doc__
     else:
         return None
 
@@ -383,30 +383,6 @@ def ddt(arg=None, **kwargs):
                         fmt_test_name
                     )
                     test_data_docstring = _get_test_data_docstring(func, v)
-                    if hasattr(func, UNPACK_ATTR):
-                        if isinstance(v, tuple) or isinstance(v, list):
-                            add_test(
-                                cls,
-                                test_name,
-                                test_data_docstring,
-                                func,
-                                *v
-                            )
-                        else:
-                            # unpack dictionary
-                            add_test(
-                                cls,
-                                test_name,
-                                test_data_docstring,
-                                func,
-                                **v
-                            )
-                    else:
-                        add_test(cls, test_name, test_data_docstring, func, v)
-                delattr(cls, name)
-            elif hasattr(func, FILE_ATTR):
-                file_attr = getattr(func, FILE_ATTR)
-                process_file_data(cls, name, func, file_attr)
                 delattr(cls, name)
         return cls
 
