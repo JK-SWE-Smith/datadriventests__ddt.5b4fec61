@@ -130,9 +130,8 @@ def idata(iterable, index_len=None):
         zeros necessary to make all identifiers the same length.
     """
     if index_len is None:
-        # Avoid consuming a one-time-use generator.
         iterable = tuple(iterable)
-        index_len = len(str(len(iterable)))
+        index_len = len(iterable)
 
     def wrapper(func):
         setattr(func, DATA_ATTR, iterable)
